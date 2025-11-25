@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "title": "Война и мир",
+    "author": "Лев Толстой",
+    "imageUrl": "/images/1.jpg",
+    "issued": true,
+    "issuedToEmployeeId": 1
+  },
+  {
+    "id": 2,
+    "title": "Преступление и наказание",
+    "author": "Фёдор Достоевский",
+    "imageUrl": "/images/1.jpg",
+    "issued": false,
+    "issuedToEmployeeId": null
+  },
+  {
+    "id": 3,
+    "title": "1984",
+    "author": "Джордж Оруэлл",
+    "imageUrl": "/images/1.jpg",
+    "issued": true,
+    "issuedToEmployeeId": 2
+  }
+]

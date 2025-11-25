@@ -1,0 +1,17 @@
+[
+  {"id":1,
+  "firstName":"Иван",
+  "lastName":"Петров",
+  "middleName":"Иванович"
+  },
+  {"id":2,
+    "firstName":"Пётр",
+    "lastName":"Иванов",
+    "middleName":"Петрович"
+  },
+  {"id":3,
+    "firstName":"Сауле",
+    "lastName":"Калиева",
+    "middleName":"Бекболотовна"
+  }
+]
