@@ -14,6 +14,9 @@ import util.JsonUtils;
 
 import java.io.*;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class Lesson44Server extends BasicServer {
     private final static Configuration freemarker = initFreeMarker();
@@ -23,6 +26,7 @@ public class Lesson44Server extends BasicServer {
         registerGet("/sample", this::freemarkerSampleHandler);
         registerGet("/books", this::freemarkerBooksHandler);
         registerGet("/book", this::freemarkerBookHandler);
+        registerGet("/employees", this::freemarkerEmployeesHandler);
     }
 
     private static Configuration initFreeMarker() {
@@ -44,6 +48,12 @@ public class Lesson44Server extends BasicServer {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private void freemarkerEmployeesHandler(HttpExchange exchange){
+        List<EmployeeModel> employeesWithBooks = getEmployeesBooks();
+        renderTemplate(exchange, "employees.ftlh",
+                java.util.Map.of("employees", employeesWithBooks));
     }
 
     private void freemarkerBookHandler(HttpExchange exchange){
@@ -89,11 +99,27 @@ public class Lesson44Server extends BasicServer {
         }
     }
 
-    private SampleDataModel getSampleDataModel() {
-        // возвращаем экземпляр тестовой модели-данных
-        // которую freemarker будет использовать для наполнения шаблона
-        return new SampleDataModel();
+    private List<EmployeeModel> getEmployeesBooks() {
+        List<Employee> employees = JsonUtils.loadEmployees();
+        List<Book> books = JsonUtils.loadBooks();
+
+        Map<Integer, Book> bookById = books.stream()
+                .collect(Collectors.toMap(Book::getId, b -> b));
+
+        return employees.stream()
+                .map(e -> new EmployeeModel(
+                        e,
+                        books.stream()
+                                .filter(b -> b.isIssued() && b.getIssuedToEmployeeId() == e.getId())
+                                .toList(),
+                        e.getPrevBooks().stream()
+                                .map((bookById::get))
+                                .filter(Objects::nonNull)
+                                .toList()
+                ))
+                .toList();
     }
+
 
     private OfficeDataModel getOfficeDataModel(){
 
@@ -101,5 +127,11 @@ public class Lesson44Server extends BasicServer {
         List<Employee> employees = JsonUtils.loadEmployees();
 
         return new OfficeDataModel(books, employees);
+    }
+
+    private SampleDataModel getSampleDataModel() {
+        // возвращаем экземпляр тестовой модели-данных
+        // которую freemarker будет использовать для наполнения шаблона
+        return new SampleDataModel();
     }
 }

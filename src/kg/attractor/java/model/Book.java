@@ -7,9 +7,9 @@ public class Book {
     private String author;
     private String imageUrl;
     private boolean issued;
-    private String issuedToEmployeeId;
+    private int issuedToEmployeeId;
 
-    public Book(int id, String title, String author, String imageUrl, boolean issued, String issuedToEmployeeId) {
+    public Book(int id, String title, String author, String imageUrl, boolean issued, int issuedToEmployeeId) {
         this.id = id;
         this.title = title;
         this.author = author;
@@ -34,47 +34,24 @@ public class Book {
         return id;
     }
 
-    public void setId(int id) {
-        this.id = id;
-    }
 
     public String getTitle() {
         return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
     }
 
     public String getAuthor() {
         return author;
     }
 
-    public void setAuthor(String author) {
-        this.author = author;
-    }
-
     public String getImageUrl() {
         return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
     }
 
     public boolean isIssued() {
         return issued;
     }
 
-    public void setIssued(boolean issued) {
-        this.issued = issued;
-    }
-
-    public String getIssuedToEmployeeId() {
+    public int getIssuedToEmployeeId() {
         return issuedToEmployeeId;
-    }
-
-    public void setIssuedToEmployeeId(String issuedToEmployeeId) {
-        this.issuedToEmployeeId = issuedToEmployeeId;
     }
 }
