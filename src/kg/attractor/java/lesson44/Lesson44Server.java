@@ -5,11 +5,15 @@ import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
 import freemarker.template.TemplateExceptionHandler;
+import kg.attractor.java.model.Book;
+import kg.attractor.java.model.Employee;
 import kg.attractor.java.server.BasicServer;
 import kg.attractor.java.server.ContentType;
 import kg.attractor.java.server.ResponseCodes;
+import util.JsonUtils;
 
 import java.io.*;
+import java.util.List;
 
 public class Lesson44Server extends BasicServer {
     private final static Configuration freemarker = initFreeMarker();
@@ -17,6 +21,8 @@ public class Lesson44Server extends BasicServer {
     public Lesson44Server(String host, int port) throws IOException {
         super(host, port);
         registerGet("/sample", this::freemarkerSampleHandler);
+        registerGet("/books", this::freemarkerBooksHandler);
+        registerGet("/book", this::freemarkerBookHandler);
     }
 
     private static Configuration initFreeMarker() {
@@ -38,6 +44,14 @@ public class Lesson44Server extends BasicServer {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private void freemarkerBookHandler(HttpExchange exchange){
+        renderTemplate(exchange, "book.ftlh", getOfficeDataModel());
+    }
+
+    private void freemarkerBooksHandler(HttpExchange exchange){
+        renderTemplate(exchange, "books.ftlh", getOfficeDataModel());
     }
 
     private void freemarkerSampleHandler(HttpExchange exchange) {
@@ -79,5 +93,13 @@ public class Lesson44Server extends BasicServer {
         // возвращаем экземпляр тестовой модели-данных
         // которую freemarker будет использовать для наполнения шаблона
         return new SampleDataModel();
+    }
+
+    private OfficeDataModel getOfficeDataModel(){
+
+        List<Book> books = JsonUtils.loadBooks();
+        List<Employee> employees = JsonUtils.loadEmployees();
+
+        return new OfficeDataModel(books, employees);
     }
 }
