@@ -1,17 +1,20 @@
 [
   {"id":1,
-  "firstName":"Иван",
-  "lastName":"Петров",
-  "middleName":"Иванович"
+    "firstName":"Иван",
+    "lastName":"Петров",
+    "middleName":"Иванович",
+    "prevBooks": [3,2]
   },
   {"id":2,
     "firstName":"Пётр",
     "lastName":"Иванов",
-    "middleName":"Петрович"
+    "middleName":"Петрович",
+    "prevBooks": [2]
   },
   {"id":3,
     "firstName":"Сауле",
     "lastName":"Калиева",
-    "middleName":"Бекболотовна"
+    "middleName":"Бекболотовна",
+    "prevBooks": [2]
   }
 ]
