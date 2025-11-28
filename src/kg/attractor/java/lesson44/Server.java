@@ -11,6 +11,7 @@ import kg.attractor.java.server.BasicServer;
 import kg.attractor.java.server.ContentType;
 import kg.attractor.java.server.ResponseCodes;
 import util.JsonUtils;
+import util.Utils;
 
 import java.io.*;
 import java.util.List;
@@ -18,15 +19,22 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class Lesson44Server extends BasicServer {
+public class Server extends BasicServer {
     private final static Configuration freemarker = initFreeMarker();
 
-    public Lesson44Server(String host, int port) throws IOException {
+    private static Employee currentUser = null;
+
+    public Server(String host, int port) throws IOException {
         super(host, port);
         registerGet("/sample", this::freemarkerSampleHandler);
         registerGet("/books", this::freemarkerBooksHandler);
         registerGet("/book", this::freemarkerBookHandler);
         registerGet("/employees", this::freemarkerEmployeesHandler);
+        registerGet("/login", this::loginHandler);
+        registerPost("/login", this::loginPostHandler);
+        registerGet("/register", this::registerHandler);
+        registerPost("/register", this::registerPostHandler);
+        registerGet("/profile", this::profileHandler);
     }
 
     private static Configuration initFreeMarker() {
@@ -48,6 +56,99 @@ public class Lesson44Server extends BasicServer {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private void profileHandler(HttpExchange exchange) {
+        if (currentUser == null) {
+            renderTemplate(exchange, "profile.ftlh",
+                    Map.of(
+                            "id", 0,
+                            "email", "Некий пользователь",
+                            "firstName", "Неизвестно"
+                    ));
+        } else {
+            renderTemplate(exchange, "profile.ftlh",
+                    Map.of(
+                            "id", currentUser.getId(),
+                            "email", currentUser.getEmail(),
+                            "firstName", currentUser.getFirstName()
+                    ));
+        }
+    }
+
+    private void loginPostHandler(HttpExchange exchange) {
+        String raw = getRequestBody(exchange);
+
+        Map<String, String> parsed = Utils.parseUrlEncoded(raw, "&");
+
+        String email = parsed.get("email");
+        String password = parsed.get("password");
+
+        List<Employee> employees = JsonUtils.loadEmployees();
+
+        Employee found = employees.stream()
+                .filter(e -> email.equalsIgnoreCase(e.getEmail()))
+                .findFirst()
+                .orElse(null);
+
+        if (found == null || !Objects.equals(found.getPassword(), password)) {
+
+            renderTemplate(exchange, "login.ftlh", Map.of("error", "Неверный email или пароль"));
+
+            return;
+
+        }
+
+        currentUser = found;
+
+        renderTemplate(exchange, "profile.ftlh", Map.of("id", found.getId(),
+                "email", found.getEmail(),
+                "firstName", found.getFirstName()));
+
+    }
+
+    private void registerPostHandler(HttpExchange exchange){
+        String raw = getRequestBody(exchange);
+
+        Map<String, String> parsed = Utils.parseUrlEncoded(raw, "&");
+
+        String email = parsed.get("email");
+        String firstName = parsed.get("firstName");
+        String password = parsed.get("password");
+
+        List<Employee> employees = JsonUtils.loadEmployees();
+
+        boolean exists = employees.stream()
+                .anyMatch(e -> email.equalsIgnoreCase(e.getEmail()));
+
+        String message;
+
+        if (exists){
+            message = "Регистрация не удалась: пользователь уже существует";
+        } else {
+            Employee newEmp = new Employee(
+                    employees.size() + 1,
+                    firstName, "", "",
+                    List.of(),
+                    email,
+                    password
+            );
+
+            employees.add(newEmp);
+            JsonUtils.writeEmployee(employees);
+
+            message = "Регистрация прошла успешно!";
+        }
+
+        renderTemplate(exchange, "register_result.ftlh", Map.of("message", message));
+    }
+
+    private void registerHandler(HttpExchange exchange){
+        renderTemplate(exchange, "register.ftlh", Map.of());
+    }
+
+    private void loginHandler(HttpExchange exchange) {
+        renderTemplate(exchange, "login.ftlh", Map.of());
     }
 
     private void freemarkerEmployeesHandler(HttpExchange exchange){
@@ -107,9 +208,7 @@ public class Lesson44Server extends BasicServer {
                 .collect(Collectors.toMap(Book::getId, b -> b));
 
         return employees.stream()
-                .map(e -> new EmployeeModel(
-                        e,
-                        books.stream()
+                .map(e -> new EmployeeModel(e,books.stream()
                                 .filter(b -> b.isIssued() && b.getIssuedToEmployeeId() == e.getId())
                                 .toList(),
                         e.getPrevBooks().stream()
@@ -119,7 +218,6 @@ public class Lesson44Server extends BasicServer {
                 ))
                 .toList();
     }
-
 
     private OfficeDataModel getOfficeDataModel(){
 
