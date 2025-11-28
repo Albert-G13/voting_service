@@ -3,12 +3,19 @@ package kg.attractor.java.server;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.InetSocketAddress;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public abstract class BasicServer {
 
@@ -68,6 +75,10 @@ public abstract class BasicServer {
 
     }
 
+    protected final void registerPost(String route, RouteHandler handler) {
+        getRoutes().put("POST " + route, handler);
+    }
+
     protected final void registerGet(String route, RouteHandler handler) {
         getRoutes().put("GET " + route, handler);
     }
@@ -123,6 +134,27 @@ public abstract class BasicServer {
     private void handleIncomingServerRequests(HttpExchange exchange) {
         var route = getRoutes().getOrDefault(makeKey(exchange), this::respond404);
         route.handle(exchange);
+    }
+
+    protected static String getContentType(HttpExchange exchange){
+        return exchange.getRequestHeaders()
+                .getOrDefault("Content-Type", List.of(""))
+                .getFirst();
+    }
+
+    protected static String getRequestBody(HttpExchange exchange){
+        InputStream is = exchange.getRequestBody();
+        Charset charset = StandardCharsets.UTF_8;
+        InputStreamReader isr = new InputStreamReader(is, charset);
+
+
+        try(BufferedReader br = new BufferedReader(isr)){
+            return br.lines().collect(Collectors.joining(""));
+        }catch (IOException e){
+            e.printStackTrace();
+        }
+
+        return "";
     }
 
     public final void start() {

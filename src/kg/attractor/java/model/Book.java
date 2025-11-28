@@ -7,7 +7,7 @@ public class Book {
     private String author;
     private String imageUrl;
     private boolean issued;
-    private int issuedToEmployeeId;
+    private Integer issuedToEmployeeId;
 
     public Book(int id, String title, String author, String imageUrl, boolean issued, int issuedToEmployeeId) {
         this.id = id;

@@ -9,6 +9,11 @@ body {
     background: url("../bg/bg.png") 0 0 repeat;
 }
 
+.container {
+    width: 800px;
+    margin: 0 auto;
+}
+
 form {
     width: 50%;
     max-width: 500px;
