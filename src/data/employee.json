@@ -1,20 +1,45 @@
 [
-  {"id":1,
-    "firstName":"Иван",
-    "lastName":"Петров",
-    "middleName":"Иванович",
-    "prevBooks": [3,2]
+  {
+    "id": 1,
+    "firstName": "Иван",
+    "lastName": "Петров",
+    "middleName": "Иванович",
+    "prevBooks": [
+      3,
+      2
+    ],
+    "email": "ivan@mail.test",
+    "password": "123"
   },
-  {"id":2,
-    "firstName":"Пётр",
-    "lastName":"Иванов",
-    "middleName":"Петрович",
-    "prevBooks": [2]
+  {
+    "id": 2,
+    "firstName": "Пётр",
+    "lastName": "Иванов",
+    "middleName": "Петрович",
+    "prevBooks": [
+      2
+    ],
+    "email": "petr@mail.test",
+    "password": "123"
   },
-  {"id":3,
-    "firstName":"Сауле",
-    "lastName":"Калиева",
-    "middleName":"Бекболотовна",
-    "prevBooks": [2]
+  {
+    "id": 3,
+    "firstName": "Сауле",
+    "lastName": "Калиева",
+    "middleName": "Бекболотовна",
+    "prevBooks": [
+      2
+    ],
+    "email": "saule@mail.test",
+    "password": "123"
+  },
+  {
+    "id": 4,
+    "firstName": "qwe",
+    "lastName": "",
+    "middleName": "",
+    "prevBooks": [],
+    "email": "qwe@qwe.qwe",
+    "password": "qwe"
   }
 ]

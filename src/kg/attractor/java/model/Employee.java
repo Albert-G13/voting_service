@@ -9,13 +9,19 @@ public class Employee {
     private String lastName;
     private String middleName;
     private List<Integer> prevBooks;
+    private String email;
+    private String password;
 
-    public Employee(int id, String firstName, String lastName, String middleName, List<Integer> prevBooks) {
+    public Employee(int id, String firstName, String lastName,
+                    String middleName, List<Integer> prevBooks,
+                    String email, String password) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.middleName = middleName;
         this.prevBooks = prevBooks;
+        this.email = email;
+        this.password = password;
     }
 
     @Override
@@ -26,6 +32,18 @@ public class Employee {
                 ", lastName='" + lastName + '\'' +
                 ", middleName='" + middleName + '\'' +
                 '}';
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPassword() {
+        return password;
     }
 
     public List<Integer> getPrevBooks() {
