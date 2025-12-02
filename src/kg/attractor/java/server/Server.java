@@ -40,6 +40,58 @@ public class Server {
         registerGet("/profile", this::profileHandler);
         registerGet("/logout", this::logoutHandler);
         registerGet("/givebook", this::giveBookGetHandler);
+        registerPost("/givebook", this::giveBookPostHandler);
+    }
+
+    private void giveBookPostHandler(HttpExchange exchange){
+        String raw = getRequestBody(exchange);
+        Map<String, String> parsed = Utils.parseUrlEncoded(raw, "&");
+
+        int employeeId = Integer.parseInt((parsed.get("employeeId")));
+        int bookId = Integer.parseInt(parsed.get("bookId"));
+
+        List<Employee> employees = JsonUtils.loadEmployees();
+        List<Book> books = JsonUtils.loadBooks();
+
+        Employee employee = employees.stream()
+                .filter(e -> e.getId() == employeeId)
+                .findFirst()
+                .orElse(null);
+
+        Book book = books.stream()
+                .filter(b -> b.getId() == bookId)
+                .findFirst()
+                .orElse(null);
+
+        if (employee == null || book == null){
+            renderTemplate(exchange, "givebook.ftlh",
+                    Map.of( "message", "Сотрудник или книга не найдены"));
+            return;
+        }
+
+        long booksIssued = books.stream()
+                .filter(b -> b.isIssued() && b.getIssuedToEmployeeId() == employeeId)
+                .count();
+
+        if (booksIssued >= 2){
+            renderTemplate(exchange, "givebook.ftlh",
+                    Map.of("message", "Нельзя выдать сотруднику больше 2 книг"));
+            return;
+        }
+
+        if (book.isIssued()){
+            renderTemplate(exchange, "givebook.ftlh",
+                    Map.of("message", "Книга занята"));
+            return;
+        }
+
+        book.setIssued(true);
+        book.setIssuedToEmployeeId(employeeId);
+
+        JsonUtils.writeBooks(books);
+
+        renderTemplate(exchange, "givebook.ftlh",
+                Map.of("message", "Книга выдана"));
     }
 
     private void giveBookGetHandler(HttpExchange exchange) {
