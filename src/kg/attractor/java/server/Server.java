@@ -39,6 +39,18 @@ public class Server {
         registerPost("/register", this::registerPostHandler);
         registerGet("/profile", this::profileHandler);
         registerGet("/logout", this::logoutHandler);
+        registerGet("/givebook", this::giveBookGetHandler);
+    }
+
+    private void giveBookGetHandler(HttpExchange exchange) {
+        List<Employee> employees = JsonUtils.loadEmployees();
+        List<Book> books = JsonUtils.loadBooks();
+
+        renderTemplate(exchange, "givebook.ftlh",
+                Map.of(
+                        "employees", employees,
+                        "books", books
+                ));
     }
 
     private void logoutHandler(HttpExchange exchange) {
