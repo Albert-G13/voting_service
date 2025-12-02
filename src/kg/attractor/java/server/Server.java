@@ -41,6 +41,66 @@ public class Server {
         registerGet("/logout", this::logoutHandler);
         registerGet("/givebook", this::giveBookGetHandler);
         registerPost("/givebook", this::giveBookPostHandler);
+        registerGet("/returnbook", this::returnBookGetHandler);
+        registerPost("/returnbook", this::returnBookPostHandler);
+    }
+
+    private void returnBookPostHandler(HttpExchange exchange) {
+        String raw = getRequestBody(exchange);
+        Map<String, String> parsed = Utils.parseUrlEncoded(raw, "&");
+
+        int employeeId = Integer.parseInt(parsed.get("employeeId"));
+        int bookId = Integer.parseInt(parsed.get("bookId"));
+
+        List<Employee> employees = JsonUtils.loadEmployees();
+        List<Book> books = JsonUtils.loadBooks();
+
+        Employee employee = employees.stream()
+                .filter( e -> e.getId() == employeeId)
+                .findFirst()
+                .orElse(null);
+
+        Book book = books.stream()
+                .filter(b -> b.getId() == bookId)
+                .findFirst()
+                .orElse(null);
+
+        if (employee == null || book == null){
+            renderTemplate(exchange, "returnbook.ftlh",
+                    Map.of( "message", "Сотрудник или книга не найдены"));
+            return;
+        }
+
+        if (!book.isIssued() || book.getIssuedToEmployeeId() != employeeId){
+            renderTemplate(exchange, "returnbook.ftlh",
+                    Map.of("message", "Книга не находится у сотрудника"));
+
+            return;
+        }
+
+        book.setIssued(false);
+        book.setIssuedToEmployeeId(0);
+
+        employee.getPrevBooks().add(bookId);
+
+        JsonUtils.writeBooks(books);
+        JsonUtils.writeEmployee(employees);
+
+        renderTemplate(exchange, "returnbook.ftlh",
+                Map.of("message", "Книга возвращена"));
+
+
+    }
+
+    private void returnBookGetHandler(HttpExchange exchange) {
+        List<Employee> employees = JsonUtils.loadEmployees();
+        List<Book> books = JsonUtils.loadBooks();
+
+        renderTemplate(exchange, "returnbook.ftlh",
+                Map.of(
+                        "employees", employees,
+                        "books", books
+                ));
     }
 
     private void giveBookPostHandler(HttpExchange exchange){
