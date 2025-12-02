@@ -6,7 +6,8 @@
     "middleName": "Иванович",
     "prevBooks": [
       3,
-      2
+      2,
+      1
     ],
     "email": "ivan@mail.test",
     "password": "123"
@@ -17,7 +18,8 @@
     "lastName": "Иванов",
     "middleName": "Петрович",
     "prevBooks": [
-      2
+      2,
+      3
     ],
     "email": "petr@mail.test",
     "password": "123"

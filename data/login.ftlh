@@ -25,6 +25,10 @@
                     <#if error??>
                         <p>${error} </p>
                     </#if>
+
+                    <#if info??>
+                        <p>${info}</p>
+                    </#if>
                 </div>
                 <div class="hr-line">
                     <span class="details">one more step to go</span>

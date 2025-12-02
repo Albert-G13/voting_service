@@ -18,6 +18,9 @@
             <p><strong>Email:</strong> ${email}</p>
             <p><strong>Name:</strong> ${firstName}</p>
         </div>
+        <#if showLogout?? && showLogout>
+            <p><a href="/logout">Выйти из аккаунта</a></p>
+        </#if>
     </div>
 </main>
 

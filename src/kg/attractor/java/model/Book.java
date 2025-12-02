@@ -34,6 +34,29 @@ public class Book {
         return id;
     }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public void setIssued(boolean issued) {
+        this.issued = issued;
+    }
+
+    public void setIssuedToEmployeeId(Integer issuedToEmployeeId) {
+        this.issuedToEmployeeId = issuedToEmployeeId;
+    }
 
     public String getTitle() {
         return title;

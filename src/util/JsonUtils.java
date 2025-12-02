@@ -17,8 +17,8 @@ import java.util.List;
 public class JsonUtils {
 
     private static final Gson gson = new Gson();
-    private static final String pathOfBooks = "src/data/books.json";
-    private static final String pathOfEmployee = "src/data/employee.json";
+    private static final String pathOfBooks = "src/json/books.json";
+    private static final String pathOfEmployee = "src/json/employee.json";
 
     public static void writeEmployee(List<Employee> employees){
         jsonWriter(pathOfEmployee, employees);

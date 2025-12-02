@@ -1,6 +1,6 @@
 package kg.attractor.java;
 
-import kg.attractor.java.lesson44.Server;
+import kg.attractor.java.server.Server;
 
 import java.io.IOException;
 

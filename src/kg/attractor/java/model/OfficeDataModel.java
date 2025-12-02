@@ -1,7 +1,4 @@
-package kg.attractor.java.lesson44;
-
-import kg.attractor.java.model.Book;
-import kg.attractor.java.model.Employee;
+package kg.attractor.java.model;
 
 import java.util.ArrayList;
 import java.util.List;
