@@ -38,6 +38,18 @@ public class Server {
         registerGet("/register", this::registerHandler);
         registerPost("/register", this::registerPostHandler);
         registerGet("/profile", this::profileHandler);
+        registerGet("/logout", this::logoutHandler);
+    }
+
+    private void logoutHandler(HttpExchange exchange) {
+        Cookie logoutCookie = Cookie.make("sessionId", "");
+        logoutCookie.setMaxAge(0);
+        logoutCookie.setHttpOnly(true);
+
+        setCookie(exchange, logoutCookie);
+
+        renderTemplate(exchange, "login.ftlh",
+                Map.of("info", "Вы вышли из аккаунта"));
     }
     private static Configuration initFreeMarker() {
         try {
