@@ -13,11 +13,37 @@
 <main>
     <div class="container">
         <h1>User profile</h1>
+
         <div class="form-element">
             <p><strong>ID:</strong> ${id}</p>
             <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Name:</strong> ${firstName}</p>
+            <p><strong>Имя:</strong> ${firstName}</p>
         </div>
+
+        <#if currentBooks??>
+            <h3>Текущие книги:</h3>
+            <#if currentBooks?size == 0>
+                <p>Нет выданных книг</p>
+            <#else>
+                <ul>
+                    <#list currentBooks as book>
+                        <li>${book.title}</li>
+                    </#list>
+                </ul>
+            </#if>
+
+            <h3>Книги, которые вы брали ранее:</h3>
+            <#if prevBooks?size == 0>
+                <p>Пока нет</p>
+            <#else>
+                <ul>
+                    <#list prevBooks as book>
+                        <li>${book.title}</li>
+                    </#list>
+                </ul>
+            </#if>
+        </#if>
+
         <#if showLogout?? && showLogout>
             <p><a href="/logout">Выйти из аккаунта</a></p>
         </#if>

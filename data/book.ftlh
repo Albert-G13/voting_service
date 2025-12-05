@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
@@ -8,26 +8,30 @@
     <title>Информация о книге</title>
     <link href="css/freemarker.css" rel="stylesheet">
 </head>
+    <body>
+        <div class="container">
+            <#if message??>
+                <h2>${message}</h2>
+                <p><a href="/books">Назад</a></p>
+            </#if>
 
-<body>
-    <div class="container">
-        <h1>Информация о книге</h1>
-        <ul>
-            <#list books as book>
-                <li>ID книги: ${book.id}</li>
-                <li>Название книги: ${book.title}</li>
-                <li>Автор книги: ${book.author}</li>
-                <li>
-                    <#if book.issued>
-                        Выдана (сотруднику под номером ID: ${book.issuedToEmployeeId})
-                    <#else>
-                        Свободна
-                    </#if>
-                </li>
-                <l><a href="/books">Назад к списку</a></l>
-                <p></p>
-            </#list>
-        </ul>
-    </div>
-</body>
+            <h1>${book.title}</h1>
+
+            <img src="${book.imageUrl}" alt="${book.title}" width="200">
+
+            <p><strong>ID:</strong> ${book.id}</p>
+            <p><strong>Автор:</strong> ${book.author}</p>
+            <p><strong>Название:</strong> ${book.title}</p>
+
+            <p>
+                <#if book.issued>
+                    Статус: Выдана (сотруднику с ID: ${book.issuedToEmployeeId})
+                <#else>
+                    Статус: Свободна
+                </#if>
+            </p>
+
+            <p><a href="/books">Назад к списку</a></p>
+        </div>
+    </body>
 </html>
