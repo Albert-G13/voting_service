@@ -211,12 +211,23 @@ public class Server {
                             "firstName", "Неизвестно"
                     ));
         } else {
+            List<Book> books = JsonUtils.loadBooks();
+
+            List<Book> currentBooks = books.stream()
+                    .filter(b -> b.isIssued() && b.getIssuedToEmployeeId() == user.getId())
+                    .toList();
+
+            List<Book> prevBooks = books.stream()
+                    .filter(b -> user.getPrevBooks().contains(b.getId()))
+                    .toList();
             renderTemplate(exchange, "profile.ftlh",
                     Map.of(
                             "id", user.getId(),
                             "email", user.getEmail(),
                             "firstName", user.getFirstName(),
-                            "showLogout", true
+                            "showLogout", true,
+                            "currentBooks", currentBooks,
+                            "prevBooks", prevBooks
                     ));
         }
     }
@@ -305,11 +316,28 @@ public class Server {
     private void freemarkerEmployeesHandler(HttpExchange exchange){
         List<EmployeeModel> employeesWithBooks = getEmployeesBooks();
         renderTemplate(exchange, "employees.ftlh",
-                java.util.Map.of("employees", employeesWithBooks));
+                Map.of("employees", employeesWithBooks));
     }
 
     private void freemarkerBookHandler(HttpExchange exchange){
-        renderTemplate(exchange, "book.ftlh", getOfficeDataModel());
+        String query = getQueryParams(exchange);
+        Map<String, String> params = Utils.parseUrlEncoded(query, "&");
+
+        int id = Integer.parseInt(params.get("id"));
+        List<Book> books = JsonUtils.loadBooks();
+
+        Book book = books.stream()
+                .filter(b -> b.getId() == id)
+                .findFirst()
+                .orElse(null);
+
+        if (book == null) {
+            renderTemplate(exchange, "book.ftlh",
+                    Map.of("message", "Книга не найдена"));
+            return;
+        }
+
+        renderTemplate(exchange, "book.ftlh", Map.of("book", book));
     }
 
     private void freemarkerBooksHandler(HttpExchange exchange){
@@ -412,17 +440,27 @@ public class Server {
     }
 
     private static String makeKey(String method, String route) {
+        route = ensureStartsWithSlash(route);
         return String.format("%s %s", method.toUpperCase(), route);
     }
 
     private static String makeKey(HttpExchange exchange) {
-        var method = exchange.getRequestMethod();
-        var path = exchange.getRequestURI().getPath();
+        String method = exchange.getRequestMethod();
+        String path = exchange.getRequestURI().getPath();
 
-        var index = path.lastIndexOf(".");
-        var extOrPath = index != -1 ? path.substring(index).toLowerCase() : path;
+        if (path.endsWith("/") && path.length() > 1){
+            path = path.substring(0, path.length() - 1);
+        }
+
+        int index = path.lastIndexOf(".");
+        String extOrPath = index != -1 ? path.substring(index).toLowerCase() : path;
 
         return makeKey(method, extOrPath);
+    }
+
+    private static String ensureStartsWithSlash(String route){
+        if (route.startsWith(".")) return route;
+        return route.startsWith("/") ? route : "/" + route;
     }
 
     private static void setContentType(HttpExchange exchange, ContentType type) {
@@ -430,11 +468,15 @@ public class Server {
     }
 
     protected final void registerPost(String route, RouteHandler handler) {
-        getRoutes().put("POST " + route, handler);
+        registerGenericHandler("POST", route, handler);
     }
 
     protected final void registerGet(String route, RouteHandler handler) {
-        getRoutes().put("GET " + route, handler);
+        registerGenericHandler("GET", route, handler);
+    }
+
+    private void registerGenericHandler(String method, String route, RouteHandler handler){
+        getRoutes().put(makeKey(method, route), handler);
     }
 
     protected final void registerFileHandler(String fileExt, ContentType type) {
@@ -519,6 +561,11 @@ public class Server {
         return exchange.getRequestHeaders()
                 .getOrDefault("Cookie", List.of(""))
                 .getFirst();
+    }
+
+    protected String getQueryParams(HttpExchange exchange){
+        String query = exchange.getRequestURI().getQuery();
+        return Objects.nonNull(query) ? query : "";
     }
 
     public final void start() {
