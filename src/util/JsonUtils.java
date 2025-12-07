@@ -17,23 +17,14 @@ import java.util.List;
 public class JsonUtils {
 
     private static final Gson gson = new Gson();
-    private static final String pathOfBooks = "src/json/books.json";
-    private static final String pathOfEmployee = "src/json/employee.json";
+    private static final String pathOfCandidates = "src/json/candidates.json";
 
-    public static void writeEmployee(List<Employee> employees){
-        jsonWriter(pathOfEmployee, employees);
+    public static void writeBooks(List<>){
+        jsonWriter(pathOfCandidates,);
     }
 
-    public static void writeBooks(List<Book> books){
-        jsonWriter(pathOfBooks, books);
-    }
-
-    public static List<Employee> loadEmployees(){
-        return jsonReader(pathOfEmployee, Employee.class);
-    }
-
-    public static List<Book> loadBooks(){
-        return jsonReader(pathOfBooks, Book.class);
+    public static List<> loadBooks(){
+        return jsonReader(pathOfCandidates, .class);
     }
 
     public static <T> void jsonWriter(String filePath, List<T> list) {
