@@ -28,8 +28,29 @@ public class Server {
     public Server(String host, int port) throws IOException {
         this.server = createServer(host, port);
         registerCommonHandlers();
-
+        registerGet("/", this::candidatesHandler);
     }
+
+    private void candidatesHandler(HttpExchange exchange) {
+        List<Candidate> candidates = JsonUtils.loadCandidates();
+
+        String rawCookie = getCookie(exchange);
+        Map<String, String> cookies = Cookie.parse(rawCookie);
+
+        if (!cookies.containsKey("userId")){
+            UUID id = UUID.randomUUID();
+            Cookie cookie = Cookie.make("userId", id);
+            cookie.setHttpOnly(true);
+            cookie.setMaxAge(600);
+            setCookie(exchange, cookie);
+        }
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("candidates", candidates);
+
+        renderTemplate(exchange, "candidates.ftlh", data);
+    }
+
     private static Configuration initFreeMarker() {
         try {
             Configuration cfg = new Configuration(Configuration.VERSION_2_3_29);
@@ -106,13 +127,15 @@ public class Server {
         // обработчик для корневого запроса
         // именно этот обработчик отвечает что отображать,
         // когда пользователь запрашивает localhost:9889
-        registerGet("/", exchange -> sendFile(exchange, makeFilePath("candidates.html"), ContentType.TEXT_HTML));
+        registerGet("/", exchange -> sendFile(exchange, makeFilePath("candidates.ftlh"), ContentType.TEXT_FTLH));
 
         // эти обрабатывают запросы с указанными расширениями
         registerFileHandler(".css", ContentType.TEXT_CSS);
         registerFileHandler(".html", ContentType.TEXT_HTML);
         registerFileHandler(".jpg", ContentType.IMAGE_JPEG);
         registerFileHandler(".png", ContentType.IMAGE_PNG);
+        registerFileHandler(".jpeg", ContentType.IMAGE_JPEG);
+        registerFileHandler(".ftlh", ContentType.TEXT_FTLH);
 
     }
 
@@ -243,6 +266,18 @@ public class Server {
     protected String getQueryParams(HttpExchange exchange){
         String query = exchange.getRequestURI().getQuery();
         return Objects.nonNull(query) ? query : "";
+    }
+
+    protected void redirect303(HttpExchange exchange, String path) {
+        try {
+            exchange.getResponseHeaders().add("Location", path);
+
+            exchange.sendResponseHeaders(303, 0);
+
+            exchange.getResponseBody().close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public final void start() {
