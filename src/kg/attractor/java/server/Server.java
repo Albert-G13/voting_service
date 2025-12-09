@@ -31,6 +31,43 @@ public class Server {
         registerGet("/", this::candidatesHandler);
         registerPost("/vote", this::voteHandler);
         registerGet("/votes", this::votesHandler);
+        registerGet("/thanks", this::thanksHandler);
+    }
+
+    private void thanksHandler(HttpExchange exchange) {
+        String query = getQueryParams(exchange);
+        Map<String, String> params = Utils.parseUrlEncoded(query, "&");
+
+        List<Candidate> candidates = JsonUtils.loadCandidates();
+
+        boolean candidateNotFound = false;
+        Candidate voted = null;
+
+        if (!params.containsKey("id")){
+            candidateNotFound = true;
+        } else {
+            int id = Integer.parseInt(params.get("id"));
+            voted = candidates.stream()
+                    .filter(c -> c.getCandidateId() == id)
+                    .findFirst()
+                    .orElse(null);
+
+            if (voted == null){
+                candidateNotFound = true;
+            }
+        }
+        boolean isVoted = false;
+        if (!candidateNotFound) {
+            Map<String, String> cookies = Cookie.parse(getCookie(exchange));
+            isVoted = cookies.containsKey("votedId");
+        }
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("voted", voted);
+        data.put("candidateNotFound", candidateNotFound);
+        data.put("isVoted", isVoted);
+
+        renderTemplate(exchange, "thankyou.ftlh", data);
     }
 
     private void votesHandler(HttpExchange exchange) {
