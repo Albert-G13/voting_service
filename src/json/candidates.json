@@ -1,8 +1,44 @@
 [
-  { "name": "Markus Sillman", "photo" : "1.jpeg" },
-  { "name": "Nikita Culler", "photo" : "2.jpeg" },
-  { "name": "Tawanna Melanson", "photo" : "3.jpeg" },
-  { "name": "Brunilda Mikels", "photo" : "4.jpeg" },
-  { "name": "Hubert Takahashi", "photo" : "5.jpeg" },
-  { "name": "Hershel Caffrey", "photo" : "6.jpeg" }
+  {
+    "candidateId": 1,
+    "name": "Markus Sillman",
+    "photo": "1.jpeg",
+    "voteCount": 9,
+    "percent": 37
+  },
+  {
+    "candidateId": 2,
+    "name": "Nikita Culler",
+    "photo": "2.jpeg",
+    "voteCount": 3,
+    "percent": 8
+  },
+  {
+    "candidateId": 3,
+    "name": "Tawanna Melanson",
+    "photo": "3.jpeg",
+    "voteCount": 0,
+    "percent": 0
+  },
+  {
+    "candidateId": 4,
+    "name": "Brunilda Mikels",
+    "photo": "4.jpeg",
+    "voteCount": 1,
+    "percent": 4
+  },
+  {
+    "candidateId": 5,
+    "name": "Hubert Takahashi",
+    "photo": "5.jpeg",
+    "voteCount": 8,
+    "percent": 33
+  },
+  {
+    "candidateId": 6,
+    "name": "Hershel Caffrey",
+    "photo": "6.jpeg",
+    "voteCount": 4,
+    "percent": 16
+  }
 ]

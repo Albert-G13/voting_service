@@ -3,8 +3,7 @@ package util;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import kg.attractor.java.model.Book;
-import kg.attractor.java.model.Employee;
+import kg.attractor.java.model.Candidate;
 
 import java.io.FileReader;
 import java.io.IOException;
@@ -19,12 +18,12 @@ public class JsonUtils {
     private static final Gson gson = new Gson();
     private static final String pathOfCandidates = "src/json/candidates.json";
 
-    public static void writeBooks(List<>){
-        jsonWriter(pathOfCandidates,);
+    public static void writeCandidates(List<Candidate> candidates){
+        jsonWriter(pathOfCandidates, candidates);
     }
 
-    public static List<> loadBooks(){
-        return jsonReader(pathOfCandidates, .class);
+    public static List<Candidate> loadCandidates(){
+        return jsonReader(pathOfCandidates, Candidate.class);
     }
 
     public static <T> void jsonWriter(String filePath, List<T> list) {
