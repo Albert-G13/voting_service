@@ -29,6 +29,38 @@ public class Server {
         this.server = createServer(host, port);
         registerCommonHandlers();
         registerGet("/", this::candidatesHandler);
+        registerPost("/vote", this::voteHandler);
+    }
+
+    private void voteHandler(HttpExchange exchange) {
+        String body = getRequestBody(exchange);
+        Map<String, String> params = Utils.parseUrlEncoded(body, "&");
+        int id = Integer.parseInt(params.get("candidateId"));
+
+        String rawCookie = getCookie(exchange);
+        Map<String, String> cookies = Cookie.parse(rawCookie);
+
+        if (cookies.containsKey("votedId")){
+            int votedId = Integer.parseInt(cookies.get("votedId"));
+            redirect303(exchange, "/thanks?id=" + votedId);
+            return;
+        }
+
+        List<Candidate> candidates = JsonUtils.loadCandidates();
+
+        candidates.stream()
+                .filter(candidate -> candidate.getCandidateId() == id)
+                .findFirst()
+                .ifPresent(candidate -> candidate.setVoteCount(candidate.getVoteCount() + 1));
+
+        JsonUtils.writeCandidates(candidates);
+
+        Cookie votedCookie = Cookie.make("votedId", String.valueOf(id));
+        votedCookie.setHttpOnly(true);
+        votedCookie.setMaxAge(600);
+        setCookie(exchange, votedCookie);
+
+        redirect303(exchange, "/thanks?id=" + id);
     }
 
     private void candidatesHandler(HttpExchange exchange) {
