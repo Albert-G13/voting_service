@@ -30,6 +30,30 @@ public class Server {
         registerCommonHandlers();
         registerGet("/", this::candidatesHandler);
         registerPost("/vote", this::voteHandler);
+        registerGet("/votes", this::votesHandler);
+    }
+
+    private void votesHandler(HttpExchange exchange) {
+        List<Candidate> candidates = JsonUtils.loadCandidates();
+
+        int sumVoteCounts = candidates.stream()
+                .mapToInt(candidate -> candidate.getVoteCount())
+                .sum();
+
+        int percent = 0;
+
+        for (Candidate c : candidates){
+            percent = (c.getVoteCount() * 100) / sumVoteCounts;
+
+            c.setPercent(percent);
+        }
+
+        JsonUtils.writeCandidates(candidates);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("candidates", candidates);
+
+        renderTemplate(exchange, "votes.ftlh", data);
     }
 
     private void voteHandler(HttpExchange exchange) {
